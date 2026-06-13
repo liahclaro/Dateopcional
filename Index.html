@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz do Nosso Date 💕</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Nunito:wght@300;400;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0415;
+    --bg2: #1a0a2e;
+    --pink: #ff6b9d;
+    --pink-light: #ffb3ce;
+    --gold: #ffd700;
+    --gold-light: #fff3a3;
+    --text: #fff0f8;
+    --muted: #c9a0bc;
+    --card: rgba(255,107,157,0.07);
+    --border: rgba(255,107,157,0.2);
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+
+  /* Stars background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 15%, rgba(255,215,0,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 25% 45%, rgba(255,180,220,0.5) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 40% 10%, rgba(255,215,0,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 60% 70%, rgba(255,180,220,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 75% 30%, rgba(255,215,0,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 85% 55%, rgba(255,180,220,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 20%, rgba(255,215,0,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 15% 80%, rgba(255,180,220,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 90%, rgba(255,215,0,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 35% 60%, rgba(255,180,220,0.3) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 480px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Heart header */
+  .heart-header {
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .heart {
+    display: inline-block;
+    font-size: 42px;
+    animation: heartbeat 1.4s ease-in-out infinite;
+    filter: drop-shadow(0 0 12px rgba(255,107,157,0.8));
+  }
+
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    14% { transform: scale(1.18); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.12); }
+    56% { transform: scale(1); }
+  }
+
+  /* Card */
+  .card {
+    background: linear-gradient(145deg, rgba(26,10,46,0.95), rgba(13,4,21,0.98));
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 36px 32px;
+    box-shadow:
+      0 0 40px rgba(255,107,157,0.12),
+      0 20px 60px rgba(0,0,0,0.5),
+      inset 0 1px 0 rgba(255,107,157,0.15);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 180px; height: 180px;
+    background: radial-gradient(circle, rgba(255,107,157,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* Progress */
+  .progress-bar {
+    width: 100%;
+    height: 4px;
+    background: rgba(255,107,157,0.15);
+    border-radius: 99px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--pink), var(--gold));
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 8px rgba(255,107,157,0.6);
+  }
+
+  /* Step label */
+  .step-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--pink);
+    margin-bottom: 12px;
+    opacity: 0.8;
+  }
+
+  /* Question */
+  .question {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    line-height: 1.4;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .question em {
+    color: var(--gold-light);
+    font-style: italic;
+  }
+
+  .question-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+
+  /* Buttons */
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .btn {
+    padding: 16px 12px;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0);
+    transition: background 0.15s;
+  }
+
+  .btn:hover::after { background: rgba(255,255,255,0.08); }
+  .btn:active { transform: scale(0.96); }
+
+  .btn-yes {
+    background: linear-gradient(135deg, #ff6b9d, #e91e8c);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(255,107,157,0.35);
+  }
+
+  .btn-yes:hover {
+    box-shadow: 0 6px 28px rgba(255,107,157,0.55);
+    transform: translateY(-2px);
+  }
+
+  .btn-no {
+    background: rgba(255,107,157,0.1);
+    color: var(--pink-light);
+    border: 1px solid rgba(255,107,157,0.25);
+  }
+
+  .btn-no:hover {
+    background: rgba(255,107,157,0.18);
+    transform: translateY(-2px);
+  }
+
+  /* Options grid */
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .opt-btn {
+    padding: 14px 10px;
+    border-radius: 14px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .opt-btn .opt-icon { font-size: 26px; }
+
+  .opt-btn:hover {
+    border-color: var(--pink);
+    background: rgba(255,107,157,0.12);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(255,107,157,0.2);
+  }
+
+  .opt-btn.selected {
+    border-color: var(--pink);
+    background: rgba(255,107,157,0.2);
+    box-shadow: 0 0 0 3px rgba(255,107,157,0.2);
+  }
+
+  /* Time slots */
+  .time-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .time-btn {
+    padding: 14px 10px;
+    border-radius: 14px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .time-btn .time-icon { font-size: 22px; display: block; margin-bottom: 4px; }
+  .time-btn .time-label { display: block; font-size: 13px; }
+  .time-btn .time-range { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .time-btn:hover {
+    border-color: var(--gold);
+    background: rgba(255,215,0,0.08);
+    transform: translateY(-2px);
+  }
+
+  .time-btn.selected {
+    border-color: var(--gold);
+    background: rgba(255,215,0,0.12);
+    box-shadow: 0 0 0 3px rgba(255,215,0,0.15);
+  }
+
+  /* Result */
+  .result {
+    text-align: center;
+  }
+
+  .result-emoji {
+    font-size: 64px;
+    display: block;
+    margin-bottom: 12px;
+    animation: pop 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes pop {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .result-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    color: var(--gold-light);
+    margin-bottom: 8px;
+  }
+
+  .result-place {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--pink-light);
+    margin: 16px 0 8px;
+    text-shadow: 0 0 20px rgba(255,107,157,0.5);
+  }
+
+  .result-time {
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  .result-time strong { color: var(--gold); }
+
+  .result-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+
+  .tag {
+    background: rgba(255,107,157,0.1);
+    border: 1px solid rgba(255,107,157,0.2);
+    color: var(--pink-light);
+    border-radius: 99px;
+    padding: 5px 14px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .btn-restart {
+    width: 100%;
+    padding: 16px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg, #ff6b9d, #e91e8c);
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(255,107,157,0.35);
+  }
+
+  .btn-restart:hover {
+    box-shadow: 0 6px 28px rgba(255,107,157,0.55);
+    transform: translateY(-2px);
+  }
+
+  /* Confirm button */
+  .btn-confirm {
+    width: 100%;
+    padding: 15px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg, #ffd700, #ffaa00);
+    color: #1a0a1e;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 16px rgba(255,215,0,0.3);
+    letter-spacing: 0.5px;
+  }
+
+  .btn-confirm:hover {
+    box-shadow: 0 6px 24px rgba(255,215,0,0.5);
+    transform: translateY(-2px);
+  }
+
+  /* Slide transition */
+  .slide-out {
+    animation: slideOut 0.3s ease forwards;
+  }
+
+  .slide-in {
+    animation: slideIn 0.35s cubic-bezier(0.34,1.2,0.64,1) forwards;
+  }
+
+  @keyframes slideOut {
+    to { opacity: 0; transform: translateX(-30px) scale(0.97); }
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(30px) scale(0.97); }
+    to { opacity: 1; transform: translateX(0) scale(1); }
+  }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  @media (max-width: 400px) {
+    .card { padding: 28px 22px; }
+    .question { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="heart-header">
+    <span class="heart">💕</span>
+  </div>
+
+  <div class="card" id="card">
+    <div id="quiz-content"></div>
+  </div>
+</div>
+
+<script>
+// ── Data ────────────────────────────────────────────────────────────────────
+
+const questions = [
+  {
+    id: 'q1',
+    phase: '1 de 4',
+    progress: 25,
+    question: 'Você está com vontade de <em>comer algo</em> no nosso date?',
+    sub: 'Isso vai ajudar a escolher o lugar perfeito para nós ✨',
+    type: 'yesno',
+    yesNext: 'q2',
+    noNext: 'q_cinema_ask'
+  },
+  {
+    id: 'q2',
+    phase: '2 de 4',
+    progress: 50,
+    question: 'Prefere algo mais <em>doce</em> ou uma refeição completa?',
+    sub: 'Sem julgamento — os dois são ótimos 😋',
+    type: 'yesno',
+    yesLabel: '🍕 Refeição',
+    noLabel: '🍨 Docinho',
+    yesNext: 'q_food',
+    noNext: 'q_sweet'
+  },
+  {
+    id: 'q_cinema_ask',
+    phase: '2 de 4',
+    progress: 50,
+    question: 'Então que tal o <em>cinema</em>? Curtir um filme juntinhos?',
+    sub: 'Uma pipoca, escurinho e você — combinação perfeita 🎬',
+    type: 'yesno',
+    yesNext: 'q_cinema_time',
+    noNext: 'q_activity'
+  },
+  {
+    id: 'q_food',
+    phase: '3 de 4',
+    progress: 75,
+    question: 'Qual lugar te deixa com <em>mais vontade</em>?',
+    sub: 'Escolha o que o coração mandar 💛',
+    type: 'options',
+    options: [
+      { icon: '🍕', label: 'Pizzaria', value: 'pizzaria' },
+      { icon: '🍔', label: 'Hambúrguer', value: 'hamburguer' },
+      { icon: '🍣', label: 'Japonês', value: 'japones' },
+      { icon: '🍝', label: 'Italiano', value: 'italiano' }
+    ],
+    next: 'q_food_time'
+  },
+  {
+    id: 'q_sweet',
+    phase: '3 de 4',
+    progress: 75,
+    question: 'Que tipo de doce você está <em>sonhando</em>?',
+    sub: 'Pode falar com liberdade 🌸',
+    type: 'options',
+    options: [
+      { icon: '🍦', label: 'Sorveteria', value: 'sorveteria' },
+      { icon: '🧁', label: 'Confeitaria', value: 'confeitaria' },
+      { icon: '🥤', label: 'Açaí', value: 'acai' },
+      { icon: '☕', label: 'Café', value: 'cafe' }
+    ],
+    next: 'q_sweet_time'
+  },
+  {
+    id: 'q_cinema_time',
+    phase: '3 de 4',
+    progress: 75,
+    question: 'Qual horário combina mais com o nosso <em>cinema</em>?',
+    sub: 'Vamos garantir os melhores assentos 🎟️',
+    type: 'time',
+    place: 'cinema',
+    times: [
+      { icon: '🌤️', label: 'Tarde', range: '14h – 16h' },
+      { icon: '🌇', label: 'Fim de tarde', range: '16h – 18h' },
+      { icon: '🌆', label: 'Início da noite', range: '18h – 20h' },
+      { icon: '🌙', label: 'Noite', range: '20h – 22h' }
+    ],
+    next: 'result'
+  },
+  {
+    id: 'q_food_time',
+    phase: '4 de 4',
+    progress: 88,
+    question: 'Que <em>horário</em> é melhor para você?',
+    sub: 'Vou reservar nossa mesa com antecedência 🕯️',
+    type: 'time',
+    times: [
+      { icon: '☀️', label: 'Almoço', range: '12h – 14h' },
+      { icon: '🌤️', label: 'Tarde', range: '14h – 16h' },
+      { icon: '🌆', label: 'Início da noite', range: '18h – 20h' },
+      { icon: '🌙', label: 'Jantar', range: '20h – 22h' }
+    ],
+    next: 'result'
+  },
+  {
+    id: 'q_sweet_time',
+    phase: '4 de 4',
+    progress: 88,
+    question: 'Qual <em>horário</em> está bom para você?',
+    sub: 'Anota na agenda que vai ser especial 📅',
+    type: 'time',
+    times: [
+      { icon: '☀️', label: 'Tarde', range: '14h – 16h' },
+      { icon: '🌤️', label: 'Fim de tarde', range: '16h – 18h' },
+      { icon: '🌙', label: 'Noite', range: '19h – 21h' },
+      { icon: '⭐', label: 'Noite fechada', range: '21h – 23h' }
+    ],
+    next: 'result'
+  },
+  {
+    id: 'q_activity',
+    phase: '3 de 4',
+    progress: 75,
+    question: 'O que você prefere como <em>programa</em>?',
+    sub: 'Tudo é mais gostoso do lado do lado certo ✨',
+    type: 'options',
+    options: [
+      { icon: '🎮', label: 'Fliperama', value: 'fliperama' },
+      { icon: '🛍️', label: 'Shopping', value: 'shopping' },
+      { icon: '🌿', label: 'Parque', value: 'parque' },
+      { icon: '🎳', label: 'Boliche', value: 'boliche' }
+    ],
+    next: 'q_activity_time'
+  },
+  {
+    id: 'q_activity_time',
+    phase: '4 de 4',
+    progress: 88,
+    question: 'Qual <em>horário</em> funciona melhor?',
+    sub: 'Quero planejar tudo certinho para nós 💕',
+    type: 'time',
+    times: [
+      { icon: '☀️', label: 'Manhã', range: '10h – 12h' },
+      { icon: '🌤️', label: 'Tarde', range: '14h – 17h' },
+      { icon: '🌇', label: 'Fim de tarde', range: '17h – 19h' },
+      { icon: '🌙', label: 'Noite', range: '19h – 22h' }
+    ],
+    next: 'result'
+  }
+];
+
+const qMap = {};
+questions.forEach(q => qMap[q.id] = q);
+
+// State
+let state = { currentQ: 'q1', answers: {} };
+
+// ── Render ────────────────────────────────────────────────────────────────
+
+function render(qId, animate = true) {
+  const q = qMap[qId];
+  if (!q) return renderResult();
+
+  state.currentQ = qId;
+  const content = document.getElementById('quiz-content');
+
+  const html = `
+    <div class="step-label">Fase ${q.phase}</div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${q.progress}%"></div></div>
+    <div class="question">${q.question}</div>
+    <p class="question-sub">${q.sub}</p>
+
+    ${q.type === 'yesno' ? renderYesNo(q) : ''}
+    ${q.type === 'options' ? renderOptions(q) : ''}
+    ${q.type === 'time' ? renderTime(q) : ''}
+  `;
+
+  if (animate) {
+    content.classList.add('slide-out');
+    setTimeout(() => {
+      content.innerHTML = html;
+      content.classList.remove('slide-out');
+      content.classList.add('slide-in');
+      attachHandlers(q);
+      setTimeout(() => content.classList.remove('slide-in'), 400);
+    }, 280);
+  } else {
+    content.innerHTML = html;
+    attachHandlers(q);
+  }
+}
+
+function renderYesNo(q) {
+  const yes = q.yesLabel || '✅ Sim!';
+  const no = q.noLabel || '❌ Não';
+  return `
+    <div class="btn-row">
+      <button class="btn btn-yes" data-action="yes">${yes}</button>
+      <button class="btn btn-no" data-action="no">${no}</button>
+    </div>`;
+}
+
+function renderOptions(q) {
+  const opts = q.options.map(o =>
+    `<button class="opt-btn" data-value="${o.value}">
+      <span class="opt-icon">${o.icon}</span>${o.label}
+    </button>`
+  ).join('');
+  return `<div class="options-grid">${opts}</div>`;
+}
+
+function renderTime(q) {
+  const times = q.times.map(t =>
+    `<button class="time-btn" data-value="${t.label}">
+      <span class="time-icon">${t.icon}</span>
+      <span class="time-label">${t.label}</span>
+      <span class="time-range">${t.range}</span>
+    </button>`
+  ).join('');
+  return `
+    <div class="time-grid">${times}</div>
+    <button class="btn-confirm" id="btn-confirm" style="display:none">Confirmar horário ✨</button>`;
+}
+
+function attachHandlers(q) {
+  if (q.type === 'yesno') {
+    document.querySelectorAll('[data-action]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.action;
+        state.answers[q.id] = action;
+        const next = action === 'yes' ? q.yesNext : q.noNext;
+        render(next);
+      });
+    });
+  }
+
+  if (q.type === 'options') {
+    document.querySelectorAll('.opt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.answers[q.id] = btn.dataset.value;
+        setTimeout(() => render(q.next), 320);
+      });
+    });
+  }
+
+  if (q.type === 'time') {
+    const confirm = document.getElementById('btn-confirm');
+    document.querySelectorAll('.time-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.answers[q.id] = btn.dataset.value;
+        if (confirm) confirm.style.display = 'block';
+      });
+    });
+    if (confirm) {
+      confirm.addEventListener('click', () => {
+        if (state.answers[q.id]) render(q.next);
+      });
+    }
+  }
+}
+
+// ── Result ────────────────────────────────────────────────────────────────
+
+const placeInfo = {
+  pizzaria:    { icon: '🍕', name: 'Pizzaria', tags: ['Quente e aconchegante', 'Para dividir', 'Noite especial'] },
+  hamburguer:  { icon: '🍔', name: 'Hambúrguer', tags: ['Descontraído', 'Cheio de sabor', 'Momento gostoso'] },
+  japones:     { icon: '🍣', name: 'Japonês', tags: ['Sofisticado', 'Aventura gastronômica', 'Super especial'] },
+  italiano:    { icon: '🍝', name: 'Italiano', tags: ['Romântico', 'Clássico', 'Inesquecível'] },
+  sorveteria:  { icon: '🍦', name: 'Sorveteria', tags: ['Docinho e fofo', 'Leve e divertido', 'Momento cute'] },
+  confeitaria: { icon: '🧁', name: 'Confeitaria', tags: ['Delicado', 'Instagramável', 'Super fofo'] },
+  acai:        { icon: '🥤', name: 'Açaí', tags: ['Fresquinho', 'Colorido', 'Descontraído'] },
+  cafe:        { icon: '☕', name: 'Café', tags: ['Intimista', 'Conversa gostosa', 'Aconchegante'] },
+  cinema:      { icon: '🎬', name: 'Cinema', tags: ['Emoções juntos', 'Escurinho', 'Pipoca garantida'] },
+  fliperama:   { icon: '🎮', name: 'Fliperama', tags: ['Divertido', 'Risadas garantidas', 'Competitivo'] },
+  shopping:    { icon: '🛍️', name: 'Shopping', tags: ['Passeio completo', 'Sempre tem algo novo', 'Flex'] },
+  parque:      { icon: '🌿', name: 'Parque', tags: ['Ar livre', 'Romantico', 'Tranquilo'] },
+  boliche:     { icon: '🎳', name: 'Boliche', tags: ['Diversão garantida', 'Risadas', 'Jogar junto'] }
+};
+
+function renderResult() {
+  // Figure out which place and time was chosen
+  let placeKey = null;
+  const placeKeys = ['q_food','q_sweet','q_activity'];
+  for (const k of placeKeys) {
+    if (state.answers[k]) { placeKey = state.answers[k]; break; }
+  }
+  if (state.answers['q_cinema_ask'] === 'yes') placeKey = 'cinema';
+
+  const timeKeys = ['q_cinema_time','q_food_time','q_sweet_time','q_activity_time'];
+  let timeVal = null;
+  for (const k of timeKeys) {
+    if (state.answers[k]) { timeVal = state.answers[k]; break; }
+  }
+
+  const place = placeKey ? (placeInfo[placeKey] || { icon: '💕', name: placeKey, tags: [] }) : { icon: '💕', name: 'Um lugar especial', tags: ['Nosso date'] };
+
+  const content = document.getElementById('quiz-content');
+  content.classList.add('slide-out');
+
+  setTimeout(() => {
+    content.innerHTML = `
+      <div class="result slide-in">
+        <span class="result-emoji">${place.icon}</span>
+        <div class="result-title">Nosso date perfeito é…</div>
+        <div class="result-place">${place.name}</div>
+        <div class="result-time">${timeVal ? `⏰ <strong>${timeVal}</strong> — a gente se encontra!` : '💌 Só falta combinar o horário!'}</div>
+        <div class="result-tags">
+          ${place.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+        </div>
+        <div class="divider"></div>
+        <button class="btn-restart" id="restart">Refazer o quiz 🔁</button>
+      </div>`;
+
+    content.classList.remove('slide-out');
+    document.getElementById('restart').addEventListener('click', () => {
+      state = { currentQ: 'q1', answers: {} };
+      renderIntro();
+    });
+  }, 280);
+}
+
+// ── Tela de abertura ──────────────────────────────────────────────────────
+
+function renderIntro() {
+  const content = document.getElementById('quiz-content');
+  content.innerHTML = `
+    <div style="text-align:center">
+      <div style="font-size:56px;margin-bottom:16px;animation:heartbeat 1.4s ease-in-out infinite;display:inline-block;filter:drop-shadow(0 0 16px rgba(255,107,157,0.9))">💌</div>
+      <div style="font-family:'Playfair Display',serif;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--pink);opacity:0.8;margin-bottom:14px">Uma pergunta especial</div>
+      <div style="font-family:'Playfair Display',serif;font-size:26px;line-height:1.45;color:var(--text);margin-bottom:10px">
+        Você aceita sair<br><em style="color:var(--gold-light)">comigo?</em> 🥺
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:32px;line-height:1.6">
+        Tenho um date perfeito em mente pra nós…<br>só preciso da sua resposta 💕
+      </p>
+      <div class="btn-row">
+        <button class="btn btn-yes" id="intro-yes">💗 Claro que sim!</button>
+        <button class="btn btn-no" id="intro-no">🤔 Deixa eu pensar…</button>
+      </div>
+    </div>`;
+
+  document.getElementById('intro-yes').addEventListener('click', () => render('q1'));
+
+  let noCount = 0;
+  const noMsgs = [
+    'Vai sim, eu sei que quer 🥺',
+    'Último aviso… ou não kkkk 😂',
+    'Tá bom, vou insistir mesmo 💪',
+    'Olha, o quiz tá esperando por você 👀',
+    'Okay okay… mas e se eu pedir com jeitinho? 🙏',
+    'Tá, assumo que é sim então! 🎉'
+  ];
+
+  document.getElementById('intro-no').addEventListener('click', function() {
+    noCount++;
+    if (noCount >= noMsgs.length) {
+      render('q1'); // forçar kkkk
+      return;
+    }
+    this.textContent = noMsgs[noCount - 1];
+    this.style.color = 'var(--gold-light)';
+    this.style.borderColor = 'rgba(255,215,0,0.4)';
+    if (noCount === noMsgs.length - 1) {
+      setTimeout(() => render('q1'), 1200);
+    }
+  });
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────
+renderIntro();
+</script>
+</body>
+</html>
